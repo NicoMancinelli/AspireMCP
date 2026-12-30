@@ -1,7 +1,7 @@
 # Aspire MCP
 
 > ## 🚧 Status: IN DEVELOPMENT
-> Early prototype. The live bridge into Aspire has **not yet been tested against a real Aspire install**; expect breakage.
+> Early prototype. The live bridge was tested on **Aspire 12.5.0.4** with the Node server below; other versions and the Python server's live link are untested.
 > **Using an AI to install it?** Point it at [INSTALL_FOR_AI.md](INSTALL_FOR_AI.md), and send me the output of the `feedback_report` tool.
 
 > Unofficial. Not affiliated with Vectric. Requires your own licensed Aspire. This repo contains no Vectric software or data.
@@ -32,6 +32,19 @@ The two env vars are optional (common locations are auto-detected); set them if 
 For live control, copy `mcp_bridge.lua` (from `aspire_mcp/gadgets/`) into Aspire's Gadgets folder
 (e.g. `Documents\Vectric Files\Gadgets`), restart Aspire, and run it from the Gadgets menu.
 
+### Node server (optional, tested on Aspire 12.5)
+
+Needs only [Node.js](https://nodejs.org) 22.13 or later, no packages. Clone this repo, install the gadget as above, then:
+
+    claude mcp add aspire -s user -- node <repo>\node\server.js
+
+On Aspire 12.5 the Gadgets folder is `C:\Users\Public\Documents\Vectric Files\Gadgets\Aspire V12.5`. Ask the assistant to connect,
+then run the gadget. The port is open only while linked, and a timeout or 5 idle minutes release Aspire's window.
+It can also edit, rename and group cutting tools: it previews first, keeps a dated backup and refuses to write while Aspire is open.
+Data folder: `ASPIRE_DATA_DIR`, or `ASPIRE_VERSION` (default `12.5`). Tests: `cd node`, then `npm test` (Aspire not needed).
+
+## Python server
+
 MCP server (stdio, Python) for Vectric Aspire.
 
 - **Offline tools** (no Aspire needed): post processors, toolpath defaults, fonts, clipart, tool-DB scrape, Lua API search.
@@ -42,7 +55,9 @@ MCP server (stdio, Python) for Vectric Aspire.
 ## Status / verified vs. not
 
 - Verified: offline tools, TCP protocol (simulated gadget), MCP stdio smoke test (`pytest`).
-- **Unverified (needs Aspire on Windows):** that gadgets can `require("socket")`; `get_job_info`, `import_vector_file`.
+- Verified on Aspire 12.5.0.4 with the Node server: gadgets can `require("socket")` (Lua 5.2, LuaSocket 3.0-rc1), job info, DXF import,
+  drawing, profile, pocket and V-carve toolpaths, saving with a post processor, tool database edits.
+- **Unverified:** the Python server's `get_job_info` and `import_vector_file` in Aspire; versions other than 12.5.
 - Binary strings in `Aspire.exe` show an embedded LuaSocket (`socket.core`, tcp bind/connect/accept) and a luabind class table.
 - `aspire_mcp/data/lua_api_catalog.json` is a *heuristic* extraction (`tools/extract_lua_api.py`); method lists may be mis-grouped.
 - REA's Ghidra/Hopper/IDA providers are not configured here, so no decompilation was done, only string recovery.

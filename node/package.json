@@ -1,0 +1,14 @@
+{
+  "name": "aspire-mcp-node",
+  "version": "0.2.0",
+  "private": true,
+  "description": "MCP server for Vectric Aspire 12.5: plain Node, no dependencies",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test.js test-tools.js"
+  }
+}
